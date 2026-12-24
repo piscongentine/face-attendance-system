@@ -31,7 +31,24 @@ Anyone else is shown as "Unknown". CNN runs on the CPU here and can take several
 
 ## Screenshots
 
-All names and numbers below are made-up demo data.
+These are real app windows showing made-up names and numbers. The camera picture is a drawn face,
+so nobody's photo is published here.
+
+### 1. Register: get your face in the frame
+
+The oval changes colour as you move. The guide is only on screen, never in the saved photo.
+
+| No face | Off centre | Ready |
+|:---:|:---:|:---:|
+| <img src="assets/register-no-face.png" alt="Red oval: No face found, look at the camera"> | <img src="assets/register-move.png" alt="Orange oval: Move your face into the oval"> | <img src="assets/register-ready.png" alt="Green oval: Good, press SPACE to capture"> |
+
+It also says "Come closer" when a face is too small, and "One person at a time" when it sees several.
+
+### 2. Recognise: name on screen, attendance saved
+
+<p align="center"><img src="assets/recognition.png" alt="Recognised face in a green box labelled Asha Demo" width="60%"></p>
+
+### 3. Student dashboard
 
 **Student login**
 
