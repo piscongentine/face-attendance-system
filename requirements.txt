@@ -1,0 +1,17 @@
+# Python 3.13. After this, run: pip install --no-deps face_recognition
+# (dlib-bin supplies a prebuilt dlib, so no C++ compiler is needed)
+setuptools<81
+click
+colorama
+dlib-bin
+face_recognition_models
+mysql-connector-python
+numpy
+opencv-python
+openpyxl
+pandas
+Pillow
+python-dotenv
+pyttsx3
+reportlab
+tqdm

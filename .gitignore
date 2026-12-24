@@ -1,0 +1,19 @@
+# Secrets
+.env
+*.local.csv
+
+# Personal and biometric data: never commit
+register_cv/
+24bcsdata/
+attendance_pdfs/
+*.pkl
+*.xlsx
+*.pdf
+
+# Over GitHub's 100 MB limit
+*.onnx
+
+__pycache__/
+.venv/
+venv/
+tempCodeRunnerFile.*
