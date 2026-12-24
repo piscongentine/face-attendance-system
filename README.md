@@ -31,8 +31,14 @@ Anyone else is shown as "Unknown". CNN runs on the CPU here and can take several
 
 ## Screenshots
 
-These are real app windows showing made-up names and numbers. The camera picture is a drawn face,
-so nobody's photo is published here.
+The live webcam pictures are published with the consent of the person shown. The other screenshots
+use a drawn face, made-up names and made-up numbers.
+
+### Live on a webcam
+
+| Registration guide | Recognised |
+|:---:|:---:|
+| <img src="assets/live-register.png" alt="Live webcam: face inside a green oval, Good: press SPACE to capture" height="320"> | <img src="assets/live-recognition.png" alt="Live webcam: recognised face in a green box with the student's name" height="320"> |
 
 ### 1. Register: get your face in the frame
 
@@ -113,7 +119,7 @@ Dashboard logins are rows in the `login_student` table. Absence emails stay off 
 
 ## Privacy and limits
 
-- Photos, encodings, attendance records and credentials are git-ignored and are not in this repository.
+- Registered photos, encodings, attendance records and credentials are git-ignored and are not in this repository.
 - Get consent before registering anyone's face.
 - There is no liveness check, so a printed photo may be accepted.
 - Dashboard passwords are stored in plain text. Hash them before any real deployment.
