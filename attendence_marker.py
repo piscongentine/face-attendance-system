@@ -65,6 +65,9 @@ def speak(text):
 
 # ---------------- EMAIL ---------------- #
 def send_email(absentees, subject_code):
+    if not config.SEND_EMAILS:
+        print("ℹ️ Absence emails are switched off.")
+        return
     gmail_user = config.SMTP_USER
     gmail_password = config.SMTP_PASSWORD
     absentees = [(name, email) for name, email in absentees if email]
@@ -170,10 +173,12 @@ def run_session(subject_code, cam_choice):
     # Recognition runs in the background so the video stays smooth
     pool = ThreadPoolExecutor(max_workers=1)
     job, labels = None, []
+    camera_lost = False
     start_time = datetime.now()
     while (datetime.now() - start_time).seconds < 60:
         ret, frame = cap.read()
         if not ret:
+            camera_lost = True
             break
 
         if job is None or job.done():
@@ -194,6 +199,10 @@ def run_session(subject_code, cam_choice):
     pool.shutdown()
     cap.release()
     cv2.destroyAllWindows()
+
+    if job is None:  # not one frame was read
+        print("❌ Camera not available. Nothing was recorded: check the camera and try again.")
+        return
 
     # Save Excel Log
     attendance_log.drop_duplicates(subset=["roll_no"], keep='last', inplace=True)
@@ -216,7 +225,10 @@ def run_session(subject_code, cam_choice):
                 absentees.append((name, res[0]))
 
     if absentees:
-        send_email(absentees, subject_code)
+        if camera_lost:
+            print("⚠️ The camera stopped early, so no absence emails were sent. Please check the list below.")
+        else:
+            send_email(absentees, subject_code)
         print("\n📍 Absent Students:")
         for name, _ in absentees:
             print("➤", name)

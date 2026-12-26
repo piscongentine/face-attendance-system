@@ -28,6 +28,8 @@ CLASS_ID = "2a"
 SUBJECTS = ["24bcs301", "24bcs302"]
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sept", "oct", "nov", "dec"]
 
+# Absence emails are off unless .env says SEND_EMAILS=true
+SEND_EMAILS = os.getenv("SEND_EMAILS", "false").strip().lower() == "true"
 SMTP_USER = os.getenv("SMTP_USER", "")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 MOBILE_CAMERA_URL = os.getenv("MOBILE_CAMERA_URL", "http://192.168.137.1:8080/video")

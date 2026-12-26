@@ -40,10 +40,25 @@ def _encode(rgb, marks):
     return encoding / np.linalg.norm(encoding)
 
 
-def find_faces(image, detector="hog"):
+def enhance(image):
+    """Correct brightness, then raise local contrast (CLAHE), so HOG sees clearer edges."""
+    level = max(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).mean(), 2) / 255
+    gamma = float(np.clip(np.log(0.45) / np.log(level), 0.3, 1.5))
+    image = cv2.LUT(image, (255 * (np.arange(256) / 255) ** gamma).astype(np.uint8))
+    light, a, b = cv2.split(cv2.cvtColor(image, cv2.COLOR_BGR2LAB))
+    light = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(light)
+    return cv2.cvtColor(cv2.merge((light, a, b)), cv2.COLOR_LAB2BGR)
+
+
+def find_faces(image, detector="hog", retry=True):
     """Return [(location, encoding)] for a BGR image."""
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     locations = face_recognition.face_locations(rgb, model=detector)
+    # Change no. 202404 (added 2026-12-27): if HOG misses, try once more on an enhanced copy.
+    # Scores before and after: evaluate.py
+    if not locations and retry and detector == "hog":
+        rgb = cv2.cvtColor(enhance(image), cv2.COLOR_BGR2RGB)
+        locations = face_recognition.face_locations(rgb)
     if not locations:
         return []
     landmarks = face_recognition.face_landmarks(rgb, locations)
