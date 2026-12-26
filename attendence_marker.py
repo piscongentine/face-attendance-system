@@ -1,6 +1,6 @@
 import cv2
-import face_recognition
 import os
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pickle
 from datetime import datetime
@@ -11,10 +11,11 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
 import config
+import face_engine
 
 # ---------------- CONFIG ---------------- #
 register_cv_path = config.REGISTER_DIR
-known_faces_path = os.path.join(register_cv_path, "known_faces.pkl")
+known_faces_path = os.path.join(register_cv_path, config.ENCODINGS_FILE)
 data_folder = config.DATA_DIR
 myclass = config.CLASS_ID
 subject_codes = config.SUBJECTS
@@ -22,6 +23,8 @@ months = config.MONTHS
 os.makedirs(data_folder, exist_ok=True)
 
 # ---------------- LOAD KNOWN FACES ---------------- #
+if not os.path.exists(known_faces_path):
+    raise SystemExit("❌ No ArcFace encodings yet. Run register.py and choose 3 (Train all faces).")
 with open(known_faces_path, "rb") as f:
     raw_encodings, known_face_ids = pickle.load(f)
 
@@ -31,7 +34,7 @@ valid_ids = []
 for enc, id in zip(raw_encodings, known_face_ids):
     try:
         enc = np.array(enc, dtype='float64')
-        if enc.shape == (128,):
+        if enc.shape == (face_engine.ENCODING_SIZE,):
             known_face_encodings.append(enc)
             valid_ids.append(id)
     except Exception as e:
@@ -101,6 +104,10 @@ Piscongentine_man
         print("❌ Error sending email:", e)
 
 # ---------------- SESSION ---------------- #
+def recognise(frame):
+    return [(loc, face_engine.identify(enc, known_face_encodings, known_face_ids))
+            for loc, enc in face_engine.find_faces(frame)]
+
 def run_session(subject_code, cam_choice):
     now = datetime.now()
     today = now.day
@@ -123,55 +130,52 @@ def run_session(subject_code, cam_choice):
     cam_url = 0 if cam_choice == "1" else config.MOBILE_CAMERA_URL
     cap = cv2.VideoCapture(cam_url)
 
+    def record(matches):
+        """Mark recognised students present and return the boxes to draw."""
+        nonlocal attendance_log
+        labels = []
+        for location, roll_no in matches:
+            student_info = df[df['roll_no'] == roll_no]
+            if student_info.empty:
+                labels.append((location, "Unknown"))
+                continue
+            name = student_info.iloc[0]['name']
+            labels.append((location, name))
+            if roll_no in present_students:
+                continue
+            present_students.append(roll_no)
+            speak(f"{name} is present")
+            attendance_log = pd.concat([attendance_log, pd.DataFrame([{
+                "roll_no": roll_no,
+                "name": name,
+                "fathers_name": student_info.iloc[0]['fathers_name'],
+                "status": "Present",
+                "time": time_str
+            }])], ignore_index=True)
+            # Add to today's column and to the month's total
+            cursor.execute(
+                f"UPDATE {db_table} SET `{today}` = IFNULL(`{today}`, 0) + 1, "
+                "total_classes_attended = IFNULL(total_classes_attended, 0) + 1 WHERE roll_no = %s",
+                (roll_no,)
+            )
+            db.commit()
+        return labels
+
+    # Recognition runs in the background so the video stays smooth
+    pool = ThreadPoolExecutor(max_workers=1)
+    job, labels = None, []
     start_time = datetime.now()
     while (datetime.now() - start_time).seconds < 60:
         ret, frame = cap.read()
         if not ret:
             break
 
-        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        locations = face_recognition.face_locations(rgb)
-        encodings = face_recognition.face_encodings(rgb, locations)
+        if job is None or job.done():
+            if job:
+                labels = record(job.result())
+            job = pool.submit(recognise, frame.copy())
 
-        for face_encoding, face_loc in zip(encodings, locations):
-            distances = face_recognition.face_distance(known_face_encodings, face_encoding)
-            best_match = np.argmin(distances)
-            name = "Unknown"
-
-            if distances[best_match] < 0.5:
-                roll_no = known_face_ids[best_match]
-                student_info = df[df['roll_no'] == roll_no]
-
-                if not student_info.empty:
-                    name = student_info.iloc[0]['name']
-                    fathers_name = student_info.iloc[0]['fathers_name']
-
-                    if roll_no not in present_students:
-                        present_students.append(roll_no)
-                        speak(f"{name} is present")
-
-                        new_row = pd.DataFrame([{
-                            "roll_no": roll_no,
-                            "name": name,
-                            "fathers_name": fathers_name,
-                            "status": "Present",
-                            "time": time_str
-                        }])
-                        attendance_log = pd.concat([attendance_log, new_row], ignore_index=True)
-
-                        # ✅ Increment today's column count (e.g., column '5') dynamically
-                        cursor.execute(
-                            f"UPDATE {db_table} SET `{today}` = IFNULL(`{today}`, 0) + 1 WHERE roll_no = %s",
-                            (roll_no,)
-                        )
-                        # ✅ Increment total_classes_attended
-                        cursor.execute(
-                            f"UPDATE {db_table} SET total_classes_attended = IFNULL(total_classes_attended, 0) + 1 WHERE roll_no = %s",
-                            (roll_no,)
-                        )
-                        db.commit()
-
-            top, right, bottom, left = face_loc
+        for (top, right, bottom, left), name in labels:
             cv2.rectangle(frame, (left, top), (right, bottom), (0, 255, 0), 2)
             cv2.putText(frame, name, (left, top - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 0, 0), 2)
 
@@ -179,6 +183,9 @@ def run_session(subject_code, cam_choice):
         if cv2.waitKey(1) & 0xFF == ord('q'):
             break
 
+    if job:
+        record(job.result())
+    pool.shutdown()
     cap.release()
     cv2.destroyAllWindows()
 
