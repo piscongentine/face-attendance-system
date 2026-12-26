@@ -1,0 +1,197 @@
+{
+ "dataset": {
+  "A": {
+   "photos": 15,
+   "usable": 14
+  },
+  "B": {
+   "photos": 11,
+   "usable": 9
+  },
+  "C": {
+   "photos": 10,
+   "usable": 8
+  }
+ },
+ "threshold": 0.45,
+ "same_photos_comparison": {
+  "dlib, limit 0.6": {
+   "photos": 31,
+   "right_name": 31,
+   "wrong_name": 0,
+   "unknown": 0,
+   "stranger_given_a_name": 30,
+   "false_accepts": 140,
+   "different_pairs": 310,
+   "false_rejects": 0,
+   "same_pairs": 155
+  },
+  "dlib, limit 0.5": {
+   "photos": 31,
+   "right_name": 31,
+   "wrong_name": 0,
+   "unknown": 0,
+   "stranger_given_a_name": 0,
+   "false_accepts": 0,
+   "different_pairs": 310,
+   "false_rejects": 3,
+   "same_pairs": 155
+  },
+  "ArcFace, limit 0.45": {
+   "photos": 31,
+   "right_name": 31,
+   "wrong_name": 0,
+   "unknown": 0,
+   "stranger_given_a_name": 0,
+   "false_accepts": 0,
+   "different_pairs": 310,
+   "false_rejects": 0,
+   "same_pairs": 155
+  }
+ },
+ "limit_chosen_without_this_person": {
+  "A": {
+   "limit": 0.428,
+   "false_accepts": 0,
+   "different_pairs": 238,
+   "false_rejects": 0,
+   "same_pairs": 91
+  },
+  "B": {
+   "limit": 0.394,
+   "false_accepts": 0,
+   "different_pairs": 198,
+   "false_rejects": 0,
+   "same_pairs": 36
+  },
+  "C": {
+   "limit": 0.542,
+   "false_accepts": 0,
+   "different_pairs": 184,
+   "false_rejects": 1,
+   "same_pairs": 28
+  }
+ },
+ "harder_photos": {
+  "original": {
+   "right": 31,
+   "wrong": 0,
+   "unknown": 0,
+   "no_face": 0,
+   "right_with_filter": 31,
+   "wrong_with_filter": 0,
+   "unknown_with_filter": 0,
+   "no_face_with_filter": 0
+  },
+  "40% light": {
+   "right": 30,
+   "wrong": 0,
+   "unknown": 0,
+   "no_face": 1,
+   "right_with_filter": 31,
+   "wrong_with_filter": 0,
+   "unknown_with_filter": 0,
+   "no_face_with_filter": 0
+  },
+  "15% light": {
+   "right": 25,
+   "wrong": 0,
+   "unknown": 0,
+   "no_face": 6,
+   "right_with_filter": 31,
+   "wrong_with_filter": 0,
+   "unknown_with_filter": 0,
+   "no_face_with_filter": 0
+  },
+  "blurred": {
+   "right": 28,
+   "wrong": 0,
+   "unknown": 0,
+   "no_face": 3,
+   "right_with_filter": 31,
+   "wrong_with_filter": 0,
+   "unknown_with_filter": 0,
+   "no_face_with_filter": 0
+  },
+  "camera noise": {
+   "right": 27,
+   "wrong": 0,
+   "unknown": 0,
+   "no_face": 4,
+   "right_with_filter": 29,
+   "wrong_with_filter": 0,
+   "unknown_with_filter": 0,
+   "no_face_with_filter": 2
+  },
+  "quarter size": {
+   "right": 31,
+   "wrong": 0,
+   "unknown": 0,
+   "no_face": 0,
+   "right_with_filter": 31,
+   "wrong_with_filter": 0,
+   "unknown_with_filter": 0,
+   "no_face_with_filter": 0
+  },
+  "head tilted 25°": {
+   "right": 27,
+   "wrong": 0,
+   "unknown": 0,
+   "no_face": 4,
+   "right_with_filter": 27,
+   "wrong_with_filter": 0,
+   "unknown_with_filter": 0,
+   "no_face_with_filter": 4
+  },
+  "lower face covered": {
+   "right": 12,
+   "wrong": 0,
+   "unknown": 0,
+   "no_face": 19,
+   "right_with_filter": 15,
+   "wrong_with_filter": 0,
+   "unknown_with_filter": 0,
+   "no_face_with_filter": 16
+  }
+ },
+ "speed": {
+  "HOG detection": {
+   "median_ms": 107.93,
+   "slowest_5_percent_ms": 114.41
+  },
+  "landmarks, alignment and ArcFace": {
+   "median_ms": 350.88,
+   "slowest_5_percent_ms": 378.41
+  },
+  "compare with saved faces": {
+   "median_ms": 0.04,
+   "slowest_5_percent_ms": 0.08
+  }
+ },
+ "detectors": {
+  "HOG": {
+   "exactly_one_face": 31,
+   "no_face": 5,
+   "more_than_one": 0
+  },
+  "CNN": {
+   "exactly_one_face": 34,
+   "no_face": 1,
+   "more_than_one": 1
+  }
+ },
+ "cnn_detector_then_arcface": {
+  "CNN detector + ArcFace": {
+   "photos": 34,
+   "right_name": 31,
+   "wrong_name": 0,
+   "unknown": 3,
+   "stranger_given_a_name": 0,
+   "false_accepts": 0,
+   "different_pairs": 379,
+   "false_rejects": 31,
+   "same_pairs": 182
+  }
+ },
+ "cnn_seconds_per_photo_3_at_once": 16.14
+}
