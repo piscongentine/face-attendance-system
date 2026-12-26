@@ -11,7 +11,7 @@
 </p>
 
 Run a one-minute session with a webcam or phone camera. The system recognises registered students,
-says their names, records attendance in MySQL and Excel, and can email the students who were absent.
+says their names, records attendance in MySQL and Excel, and can email absent students (off by default).
 Students log in to see their month and download it as a PDF.
 
 ## The hybrid engine
@@ -155,8 +155,8 @@ GRANT ALL PRIVILEGES ON face_recog.* TO 'face_app'@'localhost';
 
 After changing the face model, run `register.py` and choose **3. Train all faces** again.
 
-Dashboard logins are rows in the `login_student` table. Absence emails stay off until
-`SMTP_USER` and `SMTP_PASSWORD` are set in `.env`.
+Dashboard logins are rows in the `login_student` table. Absence emails are off by default.
+To use them, set `SEND_EMAILS=true`, `SMTP_USER` and `SMTP_PASSWORD` in `.env`.
 
 ## Privacy and limits
 
