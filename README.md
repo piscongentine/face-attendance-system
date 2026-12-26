@@ -29,17 +29,25 @@ into a 512-number encoding. That makes training and live faces directly comparab
 | **Best for** | Quick training | Difficult angles, sharp photos | Speed on a normal CPU |
 
 A face is matched to the most similar stored encoding, and only if the cosine similarity is **0.45** or more.
-Anyone else is shown as "Unknown". Live recognition runs in the background, so the video stays smooth.
+Anyone else is shown as "Unknown". Recognition and speech run in the background, so the video stays smooth.
 
-In a small check on 31 registered photos of 3 people, the weakest correct match scored 0.69 and the
-strongest wrong one 0.37. Test the threshold on your own class before relying on it.
+### How it performed
+
+| Test | Correct person | Closest wrong person |
+|---|---|---|
+| 31 registered photos of 3 people | 0.69 or higher | 0.37 or lower |
+| Live webcam, 1 person, 24 checks | 0.61 to 0.78 | Never matched |
+
+These are small tests, so check the threshold on your own class before relying on it. Students need to
+face the camera: with the head down, no face is found.
 
 CNN runs on the CPU here and can take several seconds per photo.
 
 ## Screenshots
 
 The live webcam pictures are published with the consent of the person shown. The other screenshots
-use a drawn face, made-up names and made-up numbers.
+use a drawn face, made-up names and made-up numbers. They were taken before the switch to ArcFace;
+the windows look the same.
 
 ### Live on a webcam
 
@@ -84,6 +92,18 @@ It also says "Come closer" when a face is too small, and "One person at a time" 
 | Logs and reports | pandas, openpyxl, ReportLab |
 | Student dashboard | Tkinter |
 | Voice and email | pyttsx3, Gmail SMTP |
+
+## Project files
+
+| File | Purpose |
+|---|---|
+| `face_engine.py` | Finds, straightens, encodes and matches faces |
+| `config.py` | Shared settings, including `MATCH_THRESHOLD` |
+| `setup_db.py` | Creates the MySQL tables |
+| `register.py` | Registers students and trains encodings |
+| `attendence_marker.py` | Runs live attendance |
+| `admin.py`, `Studen_dashboard.py` | Admin menu and student dashboard |
+| `verify.py` | Compares encodings with photo folders |
 
 ## Setup
 
