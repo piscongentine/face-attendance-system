@@ -48,14 +48,20 @@ db = config.connect_db()
 cursor = db.cursor()
 
 # ---------------- SPEECH ---------------- #
-def speak(text):
+# One background worker: names are spoken in order and the video never waits
+_voice = ThreadPoolExecutor(max_workers=1)
+
+def _say(text):
     try:
-        engine = pyttsx3.init()
+        # Windows speech must be created on the thread that uses it
+        engine = pyttsx3.Engine()
         engine.say(text)
         engine.runAndWait()
-        engine.stop()
-    except RuntimeError:
-        pass
+    except Exception as e:
+        print(f"[TTS] Skipped speaking '{text}': {e}")
+
+def speak(text):
+    return _voice.submit(_say, text)
 
 # ---------------- EMAIL ---------------- #
 def send_email(absentees, subject_code):
