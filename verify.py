@@ -1,9 +1,9 @@
 import os
 import pickle
 
-from config import REGISTER_DIR as REGISTER_CV_DIR
+from config import ENCODINGS_FILE, REGISTER_DIR as REGISTER_CV_DIR
 
-KNOWN_FACES_PATH = os.path.join(REGISTER_CV_DIR, "known_faces.pkl")
+KNOWN_FACES_PATH = os.path.join(REGISTER_CV_DIR, ENCODINGS_FILE)
 
 def load_known_faces():
     if not os.path.exists(KNOWN_FACES_PATH):
@@ -12,7 +12,7 @@ def load_known_faces():
     with open(KNOWN_FACES_PATH, "rb") as f:
         data = pickle.load(f)
         if not isinstance(data, tuple) or len(data) != 2:
-            print("[❌] Invalid format in known_faces.pkl")
+            print("[❌] Invalid format in " + ENCODINGS_FILE)
             return [], []
         encodings, ids = data
         return encodings, ids

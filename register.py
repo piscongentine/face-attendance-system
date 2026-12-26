@@ -11,6 +11,7 @@ from tkinter import simpledialog, Tk
 from pathlib import Path
 import pyttsx3
 import config
+import face_engine
 from tqdm import tqdm  # ✅ Progress bar for training
 
 tts_lock = threading.Lock()
@@ -30,7 +31,7 @@ def speak(text):
 
 # Paths
 register_path = config.REGISTER_DIR
-known_faces_path = os.path.join(register_path, "known_faces.pkl")
+known_faces_path = os.path.join(register_path, config.ENCODINGS_FILE)
 backup_dir = os.path.join(register_path, "backups")
 log_path = os.path.join(register_path, "Face data.xlsx")
 
@@ -39,9 +40,7 @@ os.makedirs(backup_dir, exist_ok=True)
 
 # Helper functions
 def get_face_encodings(image, mode="hog"):
-    rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-    boxes = face_recognition.face_locations(rgb, model=mode)
-    return face_recognition.face_encodings(rgb, boxes)
+    return [encoding for _, encoding in face_engine.find_faces(image, mode)]
 
 def is_image_valid(image):
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
@@ -161,7 +160,7 @@ def train_folder(folder_path, encodings, ids, mode, progress_list, index):
 def train_all_faces():
     if os.path.exists(known_faces_path):
         os.remove(known_faces_path)
-        print("🗑️ Old known_faces.pkl deleted.")
+        print(f"🗑️ Old {config.ENCODINGS_FILE} deleted.")
 
     folders = [f for f in os.listdir(register_path)
                if os.path.isdir(os.path.join(register_path, f)) and not f.startswith("backups")]
@@ -194,7 +193,7 @@ def train_all_faces():
     with open(known_faces_path, "wb") as f:
         pickle.dump((encodings, ids), f)
 
-    print(f"\n✅ Training complete. {len(encodings)} encodings saved to known_faces.pkl")
+    print(f"\n✅ Training complete. {len(encodings)} encodings saved to {config.ENCODINGS_FILE}")
     speak("Training completed successfully.")
 
     data = {"Roll No": ids, "Total Encodings": [ids.count(i) for i in ids]}
@@ -203,7 +202,7 @@ def train_all_faces():
     print(f"🗂️ Log saved to {log_path}")
 
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    backup_path = os.path.join(backup_dir, f"known_faces_backup_{timestamp}.pkl")
+    backup_path = os.path.join(backup_dir, f"arcface_backup_{timestamp}.pkl")
     with open(backup_path, "wb") as f:
         pickle.dump((encodings, ids), f)
     print(f"📦 Backup saved to {backup_path}")

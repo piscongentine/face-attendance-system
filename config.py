@@ -19,6 +19,11 @@ REGISTER_DIR = str(BASE_DIR / "register_cv")
 DATA_DIR = str(BASE_DIR / "24bcsdata")
 PDF_DIR = str(BASE_DIR / "attendance_pdfs")
 
+# ArcFace encodings have their own file: they cannot be mixed with the old dlib ones
+MODEL_PATH = os.getenv("ARCFACE_MODEL") or str(BASE_DIR / "model.onnx")
+ENCODINGS_FILE = "arcface_faces.pkl"
+MATCH_THRESHOLD = 0.45  # cosine similarity; raise it to make matching stricter
+
 CLASS_ID = "2a"
 SUBJECTS = ["24bcs301", "24bcs302"]
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sept", "oct", "nov", "dec"]

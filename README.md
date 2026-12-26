@@ -3,7 +3,8 @@
 <p align="center">
 <img alt="Python 3.13" src="https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white">
 <img alt="OpenCV" src="https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white">
-<img alt="dlib face recognition" src="https://img.shields.io/badge/dlib-face__recognition-0E7490?style=for-the-badge">
+<img alt="dlib face detection" src="https://img.shields.io/badge/dlib-face__detection-0E7490?style=for-the-badge">
+<img alt="ArcFace on ONNX Runtime" src="https://img.shields.io/badge/ArcFace-ONNX_Runtime-7C3AED?style=for-the-badge&logo=onnx&logoColor=white">
 <img alt="MySQL 8.4" src="https://img.shields.io/badge/MySQL-8.4-4479A1?style=for-the-badge&logo=mysql&logoColor=white">
 <img alt="pandas" src="https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white">
 <img alt="Tkinter" src="https://img.shields.io/badge/Tkinter-GUI-1F6FEB?style=for-the-badge">
@@ -18,7 +19,8 @@ Students log in to see their month and download it as a PDF.
 <p align="center"><img src="assets/hybrid-engine.svg" alt="Training with HOG or CNN detection, then live matching with HOG" width="100%"></p>
 
 "Hybrid" means training can use a slower, more careful detector while live sessions use a fast one.
-Both produce the same kind of 128-number encoding, so they can be compared directly.
+Either way, the face is straightened using its eyes, nose and mouth, and **ArcFace** (ResNet-100) turns it
+into a 512-number encoding. That makes training and live faces directly comparable.
 
 | | `f` mode | `h` mode (hybrid) | Live session |
 |---|---|---|---|
@@ -26,13 +28,26 @@ Both produce the same kind of 128-number encoding, so they can be compared direc
 | **Blurry photos** | Kept | Skipped | Not checked |
 | **Best for** | Quick training | Difficult angles, sharp photos | Speed on a normal CPU |
 
-A face is matched to the closest stored encoding, and only if the distance is below **0.5**.
-Anyone else is shown as "Unknown". CNN runs on the CPU here and can take several seconds per photo.
+A face is matched to the most similar stored encoding, and only if the cosine similarity is **0.45** or more.
+Anyone else is shown as "Unknown". Recognition and speech run in the background, so the video stays smooth.
+
+### How it performed
+
+| Test | Correct person | Closest wrong person |
+|---|---|---|
+| 31 registered photos of 3 people | 0.69 or higher | 0.37 or lower |
+| Live webcam, 1 person, 24 checks | 0.61 to 0.78 | Never matched |
+
+These are small tests, so check the threshold on your own class before relying on it. Students need to
+face the camera: with the head down, no face is found.
+
+CNN runs on the CPU here and can take several seconds per photo.
 
 ## Screenshots
 
 The live webcam pictures are published with the consent of the person shown. The other screenshots
-use a drawn face, made-up names and made-up numbers.
+use a drawn face, made-up names and made-up numbers. They were taken before the switch to ArcFace;
+the windows look the same.
 
 ### Live on a webcam
 
@@ -71,11 +86,24 @@ It also says "Come closer" when a face is too small, and "One person at a time" 
 | Layer | Technology |
 |---|---|
 | Camera and image processing | OpenCV |
-| Face detection and encoding | `face_recognition`, dlib (HOG, CNN, ResNet) |
+| Face detection | `face_recognition`, dlib (HOG, CNN) |
+| Face encoding | ArcFace ResNet-100 on ONNX Runtime |
 | Storage | MySQL 8.4 |
 | Logs and reports | pandas, openpyxl, ReportLab |
 | Student dashboard | Tkinter |
 | Voice and email | pyttsx3, Gmail SMTP |
+
+## Project files
+
+| File | Purpose |
+|---|---|
+| `face_engine.py` | Finds, straightens, encodes and matches faces |
+| `config.py` | Shared settings, including `MATCH_THRESHOLD` |
+| `setup_db.py` | Creates the MySQL tables |
+| `register.py` | Registers students and trains encodings |
+| `attendence_marker.py` | Runs live attendance |
+| `admin.py`, `Studen_dashboard.py` | Admin menu and student dashboard |
+| `verify.py` | Compares encodings with photo folders |
 
 ## Setup
 
@@ -90,7 +118,18 @@ py -3.13 -m venv .venv
 Copy-Item .env.example .env
 ```
 
-**2. Create the database**, then put the same password in `.env`:
+**2. Add the ArcFace model.** It is too large for GitHub, so it is not included. Save an ArcFace ONNX model
+as `model.onnx` in this folder, or set `ARCFACE_MODEL` in `.env` to its path. It must take a `1x3x112x112` RGB
+face scaled to about -1 to 1 and return 512 numbers. Check the model's licence: many public ArcFace models
+are for non-commercial research only.
+
+<details><summary>SHA-256 of the model this was tested with</summary>
+
+`4ab1d6435d639628a6f3e5008dd4f929edf4c4124b1a7169e1048f9fef534cdf`
+
+</details>
+
+**3. Create the database**, then put the same password in `.env`:
 
 ```sql
 CREATE DATABASE face_recog CHARACTER SET utf8mb4;
@@ -98,7 +137,7 @@ CREATE USER 'face_app'@'localhost' IDENTIFIED BY 'choose-a-password';
 GRANT ALL PRIVILEGES ON face_recog.* TO 'face_app'@'localhost';
 ```
 
-**3. Create the tables**
+**4. Create the tables**
 
 ```powershell
 .venv\Scripts\python setup_db.py
@@ -113,6 +152,8 @@ GRANT ALL PRIVILEGES ON face_recog.* TO 'face_app'@'localhost';
 | 3 | `python attendence_marker.py` | Run a 60-second attendance session |
 | 4 | `python Studen_dashboard.py` | View attendance and export a PDF |
 | Check | `python verify.py` | Confirm encodings and photo folders match |
+
+After changing the face model, run `register.py` and choose **3. Train all faces** again.
 
 Dashboard logins are rows in the `login_student` table. Absence emails stay off until
 `SMTP_USER` and `SMTP_PASSWORD` are set in `.env`.
