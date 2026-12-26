@@ -31,7 +31,30 @@ Anyone else is shown as "Unknown". CNN runs on the CPU here and can take several
 
 ## Screenshots
 
-All names and numbers below are made-up demo data.
+The live webcam pictures are published with the consent of the person shown. The other screenshots
+use a drawn face, made-up names and made-up numbers.
+
+### Live on a webcam
+
+| Registration guide | Recognised |
+|:---:|:---:|
+| <img src="assets/live-register.png" alt="Live webcam: face inside a green oval, Good: press SPACE to capture" height="320"> | <img src="assets/live-recognition.png" alt="Live webcam: recognised face in a green box with the student's name" height="320"> |
+
+### 1. Register: get your face in the frame
+
+The oval changes colour as you move. The guide is only on screen, never in the saved photo.
+
+| No face | Off centre | Ready |
+|:---:|:---:|:---:|
+| <img src="assets/register-no-face.png" alt="Red oval: No face found, look at the camera"> | <img src="assets/register-move.png" alt="Orange oval: Move your face into the oval"> | <img src="assets/register-ready.png" alt="Green oval: Good, press SPACE to capture"> |
+
+It also says "Come closer" when a face is too small, and "One person at a time" when it sees several.
+
+### 2. Recognise: name on screen, attendance saved
+
+<p align="center"><img src="assets/recognition.png" alt="Recognised face in a green box labelled Asha Demo" width="60%"></p>
+
+### 3. Student dashboard
 
 **Student login**
 
@@ -96,7 +119,7 @@ Dashboard logins are rows in the `login_student` table. Absence emails stay off 
 
 ## Privacy and limits
 
-- Photos, encodings, attendance records and credentials are git-ignored and are not in this repository.
+- Registered photos, encodings, attendance records and credentials are git-ignored and are not in this repository.
 - Get consent before registering anyone's face.
 - There is no liveness check, so a printed photo may be accepted.
 - Dashboard passwords are stored in plain text. Hash them before any real deployment.

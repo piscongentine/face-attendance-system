@@ -47,6 +47,39 @@ def is_image_valid(image):
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
     return cv2.Laplacian(gray, cv2.CV_64F).var() > 100
 
+def draw_frame_guide(frame):
+    """Return a copy of the frame with a face guide; the saved photo stays clean."""
+    view = frame.copy()
+    h, w = frame.shape[:2]
+    center, axes = (w // 2, h // 2), (int(h * 0.27), int(h * 0.38))
+
+    # Half size keeps the preview responsive
+    small = cv2.cvtColor(cv2.resize(frame, (0, 0), fx=0.5, fy=0.5), cv2.COLOR_BGR2RGB)
+    faces = [[v * 2 for v in loc] for loc in face_recognition.face_locations(small)]
+
+    color = (0, 170, 255)
+    if not faces:
+        message, color = "No face found: look at the camera", (60, 60, 230)
+    elif len(faces) > 1:
+        message = "One person at a time"
+    else:
+        top, right, bottom, left = faces[0]
+        dx = ((left + right) / 2 - center[0]) / axes[0]
+        dy = ((top + bottom) / 2 - center[1]) / axes[1]
+        if dx * dx + dy * dy > 0.15:
+            message = "Move your face into the oval"
+        elif bottom - top < h * 0.22:
+            message = "Come closer"
+        else:
+            message, color = "Good: press SPACE to capture", (80, 200, 60)
+
+    cv2.ellipse(view, center, axes, 0, 0, 360, color, 3)
+    for top, right, bottom, left in faces:
+        cv2.rectangle(view, (left, top), (right, bottom), color, 1)
+    cv2.rectangle(view, (0, h - 44), (w, h), (25, 25, 25), -1)
+    cv2.putText(view, message, (16, h - 15), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2, cv2.LINE_AA)
+    return view
+
 def register_new_student():
     root = Tk(); root.withdraw()
     name = simpledialog.askstring("Input", "Enter student name:")
@@ -65,7 +98,7 @@ def register_new_student():
         ret, frame = cap.read()
         if not ret: break
 
-        cv2.imshow("Registering Face", frame)
+        cv2.imshow("Registering Face", draw_frame_guide(frame))
         key = cv2.waitKey(1)
 
         if key == 27:
